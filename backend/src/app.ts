@@ -9,9 +9,23 @@ import { imageService } from './services/imageService';
 
 dotenv.config();
 
+const ensureDirExists = (dirPath: string): void => {
+  if (!fs.existsSync(dirPath)) {
+    fs.mkdirSync(dirPath, { recursive: true });
+    console.log(`[Server] 创建目录: ${dirPath}`);
+  }
+};
+
 const app: Application = express();
 const PORT = process.env.PORT || 8080;
 const NODE_ENV = process.env.NODE_ENV || 'development';
+
+const projectRoot = path.join(__dirname, '../../..');
+const uploadsDir = path.join(projectRoot, 'backend/src/uploads');
+const outputsDir = path.join(projectRoot, 'backend/src/outputs');
+
+ensureDirExists(uploadsDir);
+ensureDirExists(outputsDir);
 
 app.use(cors({
   origin: NODE_ENV === 'production' ? false : true,

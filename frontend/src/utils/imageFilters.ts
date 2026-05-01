@@ -181,7 +181,9 @@ export const applyAnimeStyle = (
 
   if (params.lineThickness > 30) {
     const edgeData = applyEdgeDetection(data, width, height, params.lineThickness);
-    ctx.putImageData(new ImageData(edgeData, width, height), 0, 0);
+    const newImageData = ctx.createImageData(width, height);
+    newImageData.data.set(edgeData);
+    ctx.putImageData(newImageData, 0, 0);
   } else {
     ctx.putImageData(imageData, 0, 0);
   }
@@ -246,7 +248,9 @@ export const applyCartoonStyle = (
       }
     }
     
-    edgeCtx.putImageData(new ImageData(edges, width, height), 0, 0);
+    const newEdgeImageData = edgeCtx.createImageData(width, height);
+    newEdgeImageData.data.set(edges);
+    edgeCtx.putImageData(newEdgeImageData, 0, 0);
     ctx.drawImage(edgeCanvas, 0, 0);
   }
 };
@@ -271,7 +275,8 @@ export const applySketchStyle = (
   }
 
   if (blurRadius > 0) {
-    data = applyGaussianBlur(data, width, height, blurRadius);
+    const blurredData = applyGaussianBlur(data, width, height, blurRadius);
+    data.set(blurredData);
   }
 
   const inverted = new Uint8ClampedArray(data);
@@ -290,9 +295,6 @@ export const applySketchStyle = (
     };
 
     const r = colorDodge(data[i], blurredInverted[i]);
-    const g = colorDodge(data[i + 1], blurredInverted[i + 1]);
-    const b = colorDodge(data[i + 2], blurredInverted[i + 2]);
-
     const final = clamp(255 - r * intensity, 0, 255);
     
     data[i] = final;
@@ -300,7 +302,9 @@ export const applySketchStyle = (
     data[i + 2] = final;
   }
 
-  ctx.putImageData(new ImageData(data, width, height), 0, 0);
+  const newSketchImageData = ctx.createImageData(width, height);
+  newSketchImageData.data.set(data);
+  ctx.putImageData(newSketchImageData, 0, 0);
 };
 
 export const applyInkStyle = (
@@ -330,7 +334,8 @@ export const applyInkStyle = (
 
   const blurRadius = Math.round(params.lineThickness / 30);
   if (blurRadius > 0) {
-    data = applyGaussianBlur(data, width, height, blurRadius);
+    const blurredData = applyGaussianBlur(data, width, height, blurRadius);
+    data.set(blurredData);
   }
 
   for (let i = 0; i < data.length; i += 4) {
@@ -352,7 +357,9 @@ export const applyInkStyle = (
     data[i + 2] = result;
   }
 
-  ctx.putImageData(new ImageData(data, width, height), 0, 0);
+  const newInkImageData = ctx.createImageData(width, height);
+  newInkImageData.data.set(data);
+  ctx.putImageData(newInkImageData, 0, 0);
 };
 
 export const applyOilStyle = (
@@ -411,7 +418,9 @@ export const applyOilStyle = (
     }
   }
 
-  ctx.putImageData(new ImageData(output, width, height), 0, 0);
+  const newOilImageData = ctx.createImageData(width, height);
+  newOilImageData.data.set(output);
+  ctx.putImageData(newOilImageData, 0, 0);
 };
 
 export const applyVintageStyle = (
