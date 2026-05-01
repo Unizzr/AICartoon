@@ -1,6 +1,7 @@
 import express, { Application, Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import path from 'path';
+import fs from 'fs';
 import dotenv from 'dotenv';
 import imageRoutes from './routes/imageRoutes';
 import { handleUploadError } from './middleware/upload';
@@ -42,11 +43,42 @@ app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
   });
 });
 
-app.use(express.static(path.join(__dirname, '../../frontend/dist')));
+const frontendDistPath = path.join(__dirname, '../../frontend/dist');
+const frontendIndexPath = path.join(frontendDistPath, 'index.html');
 
-app.get('*', (_req: Request, res: Response) => {
-  res.sendFile(path.join(__dirname, '../../frontend/dist/index.html'));
-});
+if (fs.existsSync(frontendDistPath) && fs.existsSync(frontendIndexPath)) {
+  console.log(`[Server] 检测到前端构建目录: ${frontendDistPath}`);
+  app.use(express.static(frontendDistPath));
+  
+  app.get('*', (_req: Request, res: Response) => {
+    res.sendFile(frontendIndexPath);
+  });
+} else {
+  console.log(`[Server] 前端构建目录不存在: ${frontendDistPath}`);
+  console.log(`[Server] 开发模式: 请分别启动前端 (npm run dev) 和后端服务`);
+  console.log(`[Server] 生产模式: 请先构建前端 (cd frontend && npm run build)`);
+  
+  app.get('/', (_req: Request, res: Response) => {
+    res.json({
+      success: true,
+      message: 'AI卡通化后端服务运行中',
+      endpoints: {
+        health: 'GET /api/health',
+        styles: 'GET /api/images/styles',
+        upload: 'POST /api/images/upload',
+        uploadBatch: 'POST /api/images/upload/batch',
+        process: 'POST /api/images/process/:id',
+        processBatch: 'POST /api/images/process/batch',
+        status: 'GET /api/images/status/:id',
+        download: 'GET /api/images/download/:id',
+      },
+      frontend: {
+        development: '请访问 http://localhost:3000',
+        production: '请先构建前端: cd frontend && npm run build',
+      },
+    });
+  });
+}
 
 const CLEANUP_INTERVAL = 60 * 60 * 1000;
 const MAX_IMAGE_AGE = 24 * 60 * 60 * 1000;
