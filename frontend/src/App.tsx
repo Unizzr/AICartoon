@@ -423,7 +423,7 @@ const App: React.FC = () => {
               <div className="card">
                 <StyleSelector
                   selectedStyle={params.style}
-                  onStyleSelect={(style) => setParams((p) => ({ ...p, style })}
+                  onStyleSelect={(style) => setParams((p) => ({ ...p, style }))}
                 />
               </div>
 
