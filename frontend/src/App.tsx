@@ -5,7 +5,7 @@ import ParameterSlider from './components/ParameterSlider';
 import ImageComparator from './components/ImageComparator';
 import ZoomViewer from './components/ZoomViewer';
 import BatchGallery from './components/BatchGallery';
-import { ImageData, ProcessingParams, ArtStyle, DownloadFormat } from './types';
+import { ImageData, ProcessingParams, DownloadFormat } from './types';
 import { DEFAULT_PARAMS, DOWNLOAD_FORMATS } from './constants';
 import { applyStyle } from './utils/imageFilters';
 
@@ -423,7 +423,7 @@ const App: React.FC = () => {
               <div className="card">
                 <StyleSelector
                   selectedStyle={params.style}
-                  onStyleSelect={(style) => setParams((p) => ({ ...p, style })}
+                  onStyleSelect={(style) => setParams((p) => ({ ...p, style }))}
                 />
               </div>
 
